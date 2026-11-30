@@ -4,34 +4,67 @@ import Foundation
 
 /// Baby side: advertises the pairing service while the pairing screen is open.
 public final class PairingListener: @unchecked Sendable {
+    /// Whether a parent unit can find this device.
+    public enum Reach: Sendable, Equatable {
+        case ready
+        /// The service cannot be advertised. `isPermissionDenied` says whether the
+        /// local network permission is what stands in the way.
+        case unavailable(isPermissionDenied: Bool)
+    }
+
+    /// How long a listener that failed stays down before a new one takes its place.
+    private static let reopenDelay: DispatchTimeInterval = .seconds(2)
+
     private let host: PairingHost
     private let onPaired: @Sendable (PairingKey) -> Void
-    private let onUnavailable: @Sendable () -> Void
-    private var listener: NWListener?
+    private let onReachChange: @Sendable (Reach) -> Void
     private let lock = NSLock()
+    // Guarded by `lock`.
+    private var listener: NWListener?
+    private var isRunning = false
     /// One pairing per pairing screen. A second parent unit is added from Réglages, on a new screen.
     private var isPaired = false
 
-    /// - Parameter onUnavailable: called when the service cannot be advertised, which
-    ///   in practice means the local network permission is off.
+    /// - Parameter onReachChange: called each time the service becomes visible to parent
+    ///   units or stops being so: Wi-Fi turned off and on again, the permission refused.
     public init(
         host: PairingHost,
         onPaired: @escaping @Sendable (PairingKey) -> Void,
-        onUnavailable: @escaping @Sendable () -> Void
+        onReachChange: @escaping @Sendable (Reach) -> Void
     ) {
         self.host = host
         self.onPaired = onPaired
-        self.onUnavailable = onUnavailable
+        self.onReachChange = onReachChange
     }
 
-    public func start() throws {
-        let listener = try NWListener(using: LocalTransport.pairingParameters)
+    /// Advertises the service until `stop()`, through whatever happens to the network.
+    public func start() {
+        lock.withLock { isRunning = true }
+        open()
+    }
+
+    private func open() {
+        guard lock.withLock({ isRunning && !isPaired }) else { return }
+        guard let listener = try? NWListener(using: LocalTransport.pairingParameters) else {
+            onReachChange(.unavailable(isPermissionDenied: false))
+            reopenSoon()
+            return
+        }
         listener.service = NWListener.Service(type: LocalTransport.pairingService)
-        listener.stateUpdateHandler = { [onUnavailable] state in
+        listener.stateUpdateHandler = { [weak self, onReachChange] state in
             LinkLog.note("pairing listener: \(state)")
             switch state {
-            case .failed, .waiting: onUnavailable()
-            default: break
+            case .ready:
+                onReachChange(.ready)
+            case .waiting(let error):
+                // A waiting listener comes back by itself when the network does.
+                onReachChange(.unavailable(isPermissionDenied: LocalDiscovery.isPermissionDenied(error)))
+            case .failed(let error):
+                onReachChange(.unavailable(isPermissionDenied: LocalDiscovery.isPermissionDenied(error)))
+                // A failed listener never comes back: a new one takes its place.
+                self?.reopenSoon()
+            default:
+                break
             }
         }
         listener.newConnectionHandler = { [weak self, host, onPaired] connection in
@@ -65,13 +98,30 @@ public final class PairingListener: @unchecked Sendable {
                 }
             }
         }
+        // Stopped while this one was being made: it must not outlive the pairing screen.
+        let isWanted = lock.withLock { () -> Bool in
+            guard isRunning, !isPaired else { return false }
+            self.listener?.cancel()
+            self.listener = listener
+            return true
+        }
+        guard isWanted else { return }
         listener.start(queue: LocalTransport.queue)
-        self.listener = listener
+    }
+
+    private func reopenSoon() {
+        LocalTransport.queue.asyncAfter(deadline: .now() + Self.reopenDelay) { [weak self] in
+            self?.open()
+        }
     }
 
     public func stop() {
+        let listener = lock.withLock { () -> NWListener? in
+            isRunning = false
+            defer { self.listener = nil }
+            return self.listener
+        }
         listener?.cancel()
-        listener = nil
     }
 }
 

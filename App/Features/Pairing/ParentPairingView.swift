@@ -98,6 +98,8 @@ struct ParentPairingView: View {
         switch failure {
         case .wrongCode: "pairing.error.wrongCode"
         case .babyNotFound: "pairing.error.notFound"
+        case .wifiOff: "pairing.error.wifiOff"
+        case .connectionFailed: "pairing.error.connection"
         case .localNetworkDenied: "pairing.localNetworkDenied"
         case .incompatibleVersion: "pairing.error.incompatible"
         }

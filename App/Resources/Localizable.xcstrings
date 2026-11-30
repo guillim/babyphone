@@ -1877,13 +1877,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The two devices run different versions of the app. Update both."
+            "value" : "Update the app on both devices."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Les deux appareils n'ont pas la même version de l'app. Mettez-les à jour."
+            "value" : "Mettez à jour les deux appareils."
           }
         }
       }
@@ -1894,13 +1894,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Baby side not found. Open the pairing screen on the other device and keep the two devices side by side."
+            "value" : "Open pairing on the baby unit."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Côté bébé introuvable. Ouvrez l'écran d'appairage sur l'autre appareil et gardez les deux appareils côte à côte."
+            "value" : "Ouvrez l'écran d'appairage côté bébé."
           }
         }
       }
@@ -1911,13 +1911,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "This code does not match the one shown on the baby side."
+            "value" : "Check the code on the baby unit."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ce code ne correspond pas à celui affiché côté bébé."
+            "value" : "Vérifiez le code affiché côté bébé."
           }
         }
       }
@@ -1928,13 +1928,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Allow local network access for this app in Settings, then try again."
+            "value" : "Allow local network access in Settings."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Autorisez l'accès au réseau local pour cette app dans Réglages, puis réessayez."
+            "value" : "Autorisez le réseau local dans Réglages."
           }
         }
       }
@@ -1945,13 +1945,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Only once. Away from home, the two devices find each other through your iCloud."
+            "value" : "Turn on Wi-Fi on both devices, side by side."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Une seule fois. Hors de la maison, les deux appareils se retrouvent via votre iCloud."
+            "value" : "Activez le Wi-Fi sur les deux appareils côte à côte."
           }
         }
       }
@@ -3465,6 +3465,91 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Fermer"
+          }
+        }
+      }
+    },
+    "pairing.error.wifiOff" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Turn on Wi-Fi on this device."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Activez le Wi-Fi sur cet appareil."
+          }
+        }
+      }
+    },
+    "pairing.error.connection" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bring both devices closer, then retry."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rapprochez les deux appareils, puis réessayez."
+          }
+        }
+      }
+    },
+    "pairing.success.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Devices linked"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Appareils reliés"
+          }
+        }
+      }
+    },
+    "pairing.success.detail" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Monitoring now works anywhere, on Wi-Fi and on 4G/5G."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La surveillance fonctionne maintenant partout, en Wi-Fi comme en 4G/5G."
+          }
+        }
+      }
+    },
+    "pairing.success.continue" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Continue"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Continuer"
           }
         }
       }
