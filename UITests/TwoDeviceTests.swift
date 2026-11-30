@@ -30,6 +30,14 @@ final class TwoDeviceTests: AppTestCase {
         return content
     }
 
+    /// The baby unit's simulator listens through the Mac's microphone: a noise in the room
+    /// where the tests run raises an alert on this unit. It is closed, so that the
+    /// pictures show the whole screen.
+    private func closeAlertBanner(in app: XCUIApplication) {
+        let close = app.buttons["banner.close"]
+        if close.exists, close.isHittable { close.tap() }
+    }
+
     func testParentUnitWithALiveBabyUnit() throws {
         let folder = try sharedFolder()
         let app = launch(state: "parent")
@@ -54,6 +62,7 @@ final class TwoDeviceTests: AppTestCase {
         let live = app.descendants(matching: .any)["parent.live"]
         XCTAssertTrue(live.waitForExistence(timeout: handover), "The live link never came up")
         XCTAssertNotNil(waitForFile("baby-connected", in: folder), "The baby unit never saw this parent unit")
+        closeAlertBanner(in: app)
         attachScreenshot(named: "parent-live")
 
         // Every control a parent needs is on screen without scrolling, on the smallest iPhone.
@@ -86,11 +95,14 @@ final class TwoDeviceTests: AppTestCase {
             waitUntil(step) { nightLight.isSelected && lullaby.isSelected && whiteNoise.isSelected },
             "A command had no effect: night light \(nightLight.isSelected), lullaby \(lullaby.isSelected), white noise \(whiteNoise.isSelected)"
         )
+        closeAlertBanner(in: app)
         attachScreenshot(named: "parent-commands")
         for control in [nightLight, lullaby, whiteNoise] {
             control.tap()
         }
         XCTAssertTrue(waitUntil(step) { !nightLight.isSelected && !lullaby.isSelected && !whiteNoise.isSelected })
+        closeAlertBanner(in: app)
+        attachScreenshot(named: "parent-quiet")
 
         // The journal kept by the baby unit reaches this unit.
         app.buttons["parent.journal"].tap()

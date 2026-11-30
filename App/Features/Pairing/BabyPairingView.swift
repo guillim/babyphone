@@ -71,7 +71,11 @@ struct BabyPairingView: View {
             .padding(20)
             .readableWidth()
         }
-        .onAppear {
+        .task {
+            // Asked before the code shows, while the device is still in someone's hands: once paired,
+            // monitoring starts by itself, and an alert nobody answers would hold it back all night.
+            await BabyMonitorModel.requestCaptureAccess()
+            guard !Task.isCancelled else { return }
             model.start { key in
                 Task { await app.completePairing(as: .baby, with: key) }
             }

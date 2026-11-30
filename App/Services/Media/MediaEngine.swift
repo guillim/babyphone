@@ -58,17 +58,18 @@ final class BabyMedia: @unchecked Sendable {
     }
 
     /// Starts the camera facing `position`. Returns false when that camera cannot be used.
-    /// The camera starts asynchronously: `onRunning` is called, off the main thread, once it runs.
+    /// The camera starts asynchronously: `onAnswer` is called, off the main thread, with whether it now runs.
     @discardableResult
-    func startCamera(position: AVCaptureDevice.Position, onRunning: @escaping @Sendable () -> Void) -> Bool {
+    func startCamera(position: AVCaptureDevice.Position, onAnswer: @escaping @Sendable (_ didStart: Bool) -> Void) -> Bool {
         guard
             AVCaptureDevice.authorizationStatus(for: .video) == .authorized,
             let device = RTCCameraVideoCapturer.captureDevices().first(where: { $0.position == position }),
             let format = Self.preferredFormat(for: device)
         else { return false }
         let fastestRate = format.videoSupportedFrameRateRanges.map(\.maxFrameRate).max() ?? 30
-        capturer.startCapture(with: device, format: format, fps: min(VideoQuality.framesPerSecond, Int(fastestRate))) { _ in
-            onRunning()
+        capturer.startCapture(with: device, format: format, fps: min(VideoQuality.framesPerSecond, Int(fastestRate))) { error in
+            if let error { LinkLog.note("camera: did not start: \(error)") }
+            onAnswer(error == nil)
         }
         return true
     }

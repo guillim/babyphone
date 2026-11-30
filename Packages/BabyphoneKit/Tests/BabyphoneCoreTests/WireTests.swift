@@ -47,6 +47,21 @@ import TestSupport
         }
     }
 
+    @Test func aStatusFromAnotherVersionOfTheAppIsStillRead() throws {
+        // An older build that lacks fields, and a newer one with a field and a value this build does not know.
+        let wire = Data(#"{"status":{"_0":{"roomName":"Chambre","soundLevel":0.4,"thermal":"molten","isDreaming":true}}}"#.utf8)
+        var expected = MonitorStatus(soundLevel: 0.4, roomName: "Chambre")
+        #expect(try WireCoding.decode(BabyMessage.self, from: wire) == .status(expected))
+
+        // Every field a status carries today survives the trip.
+        expected = MonitorStatus(
+            soundLevel: 0.7, isNoiseActive: true, batteryLevel: 0.5, isCharging: true, thermal: .serious, roomName: "Lou",
+            sensitivity: .high, isVideoEnabled: false, isNightLightOn: true, isLullabyPlaying: true,
+            whiteNoiseEndsAt: Date(timeIntervalSince1970: 1_800_000_000), isCryDetectionActive: true, isCrying: true
+        )
+        #expect(try WireCoding.decode(MonitorStatus.self, from: WireCoding.encode(expected)) == expected)
+    }
+
     @Test func receiveTimesOutByClosingTheChannel() async {
         let (channel, _) = MemoryChannel.pair()
         await #expect(throws: FrameChannelError.closed) {

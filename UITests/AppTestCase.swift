@@ -5,11 +5,15 @@ import XCTest
 class AppTestCase: XCTestCase {
     private var springboard: XCUIApplication { XCUIApplication(bundleIdentifier: "com.apple.springboard") }
 
-    /// Launches the app in French, in the state named by `state` (see `AppModel.applyUITestState`).
+    /// Launches the app in the state named by `state` (see `AppModel.applyUITestState`).
+    ///
+    /// In French, unless `NUZZLECAM_UI_LANGUAGE` names another language: the App Store
+    /// captures are taken in English (see Store/README.md).
     func launch(state: String) -> XCUIApplication {
         continueAfterFailure = false
         let app = XCUIApplication()
-        app.launchArguments = ["-AppleLanguages", "(fr)", "-AppleLocale", "fr_FR"]
+        let language = ProcessInfo.processInfo.environment["NUZZLECAM_UI_LANGUAGE"] ?? "fr"
+        app.launchArguments = ["-AppleLanguages", "(\(language))", "-AppleLocale", language == "fr" ? "fr_FR" : "en_US"]
         app.launchEnvironment["NUZZLECAM_UI_TEST_STATE"] = state
         app.launch()
         return app
