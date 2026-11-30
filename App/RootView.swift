@@ -32,6 +32,15 @@ struct RootView: View {
             if let database = app.database, let key = keys.first {
                 ParentMonitorView(model: ParentMonitorModel(key: key, database: database, media: app.parentMedia, audio: app.parentAudio))
                     .id(key.rendezvousID)
+                    // Monitoring starts under the message that pairing worked: the baby unit already
+                    // monitors, and a parent who reads the message and puts the phone down must be alerted.
+                    .accessibilityHidden(app.didJustPair)
+                    .overlay {
+                        if app.didJustPair {
+                            PairingSuccessView(onContinue: app.acknowledgePairing)
+                                .background(Theme.background.ignoresSafeArea())
+                        }
+                    }
             }
         case .broken:
             VStack(spacing: 12) {

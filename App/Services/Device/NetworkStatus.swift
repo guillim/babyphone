@@ -50,6 +50,24 @@ final class NetworkStatus: @unchecked Sendable {
     }
 }
 
+extension NetworkStatus {
+    /// Whether the Wi-Fi radio is on, joined to a network or not.
+    ///
+    /// iOS has no direct answer. The peer-to-peer Wi-Fi interface (`awdl0`) carries
+    /// an address only while the radio is on, which is also what pairing needs.
+    static var isWiFiOn: Bool {
+        var list: UnsafeMutablePointer<ifaddrs>?
+        guard getifaddrs(&list) == 0, let first = list else { return true }
+        defer { freeifaddrs(list) }
+        for entry in sequence(first: first, next: { $0.pointee.ifa_next }) {
+            guard String(cString: entry.pointee.ifa_name) == "awdl0", let address = entry.pointee.ifa_addr else { continue }
+            let isUp = entry.pointee.ifa_flags & UInt32(IFF_UP | IFF_RUNNING) == UInt32(IFF_UP | IFF_RUNNING)
+            if isUp, Int32(address.pointee.sa_family) == AF_INET6 { return true }
+        }
+        return false
+    }
+}
+
 /// The IP addresses of this phone, for the diagnostics screen.
 struct InterfaceAddress: Identifiable, Equatable {
     let interface: String

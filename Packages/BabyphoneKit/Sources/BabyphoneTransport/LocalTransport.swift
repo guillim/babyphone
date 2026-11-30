@@ -75,6 +75,10 @@ enum LocalDiscovery {
     /// `kDNSServiceErr_PolicyDenied`: the local network permission is off.
     private static let policyDenied: DNSServiceErrorType = -65570
 
+    static func isPermissionDenied(_ error: NWError) -> Bool {
+        if case .dns(policyDenied) = error { true } else { false }
+    }
+
     /// Returns the endpoints advertising `service`, as soon as at least one matches.
     ///
     /// - Parameters:

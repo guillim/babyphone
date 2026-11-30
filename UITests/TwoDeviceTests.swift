@@ -40,7 +40,10 @@ final class TwoDeviceTests: AppTestCase {
         let code = try XCTUnwrap(waitForFile("code", in: folder), "The baby unit never showed a code")
         type(code, into: field)
 
-        // Paired: both sides move on, and the baby unit starts monitoring.
+        // Paired: this unit says so, then both sides move on and the baby unit starts monitoring.
+        let proceed = app.buttons["pairing.continue"]
+        XCTAssertTrue(proceed.waitForExistence(timeout: step), "Pairing failed")
+        proceed.tap()
         XCTAssertTrue(
             waitUntil(step) { app.buttons["parent.talk"].exists || app.buttons["failure.retry"].exists },
             "Pairing failed"

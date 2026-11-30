@@ -49,8 +49,8 @@ struct BabyPairingView: View {
                         .padding(40)
                 }
 
-                if model.isUnreachable {
-                    Text("pairing.localNetworkDenied")
+                if let problem = model.problem {
+                    Text(problem == .localNetworkDenied ? "pairing.localNetworkDenied" : "pairing.error.wifiOff")
                         .font(.footnote)
                         .foregroundStyle(Theme.alert)
                         .multilineTextAlignment(.center)

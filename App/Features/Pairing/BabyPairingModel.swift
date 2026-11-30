@@ -6,9 +6,13 @@ import Foundation
 @MainActor
 final class BabyPairingModel: ObservableObject {
     @Published private(set) var invitation: PairingInvitation?
-    /// True when the phone cannot be found by the parent unit, usually because
-    /// the local network permission was refused.
-    @Published private(set) var isUnreachable = false
+    enum Problem: Equatable {
+        case localNetworkDenied
+        case wifiOff
+    }
+
+    /// Set when the parent unit cannot find this phone.
+    @Published private(set) var problem: Problem?
 
     private let host = PairingHost()
     private var listener: PairingListener?
@@ -24,14 +28,20 @@ final class BabyPairingModel: ObservableObject {
         let listener = PairingListener(
             host: host,
             onPaired: { key in Task { @MainActor in onPaired(key) } },
-            onUnavailable: { [weak self] in Task { @MainActor [weak self] in self?.isUnreachable = true } }
+            onReachChange: { [weak self] reach in
+                Task { @MainActor [weak self] in
+                    switch reach {
+                    case .ready:
+                        // Wi-Fi is back, or the permission was given: the message goes away.
+                        self?.problem = nil
+                    case .unavailable(let isPermissionDenied):
+                        self?.problem = isPermissionDenied ? .localNetworkDenied : .wifiOff
+                    }
+                }
+            }
         )
-        do {
-            try listener.start()
-            self.listener = listener
-        } catch {
-            isUnreachable = true
-        }
+        listener.start()
+        self.listener = listener
     }
 
     func stop() {

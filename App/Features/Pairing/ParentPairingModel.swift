@@ -7,7 +7,12 @@ import Foundation
 final class ParentPairingModel: ObservableObject {
     enum Failure: Equatable {
         case wrongCode
+        /// No baby unit showed up nearby: its pairing screen is closed, or its Wi-Fi is off.
         case babyNotFound
+        /// This phone's Wi-Fi is off, so it cannot see any baby unit.
+        case wifiOff
+        /// A baby unit was found, but the exchange with it did not go through.
+        case connectionFailed
         case localNetworkDenied
         case incompatibleVersion
     }
@@ -47,8 +52,12 @@ final class ParentPairingModel: ObservableObject {
                 failure = .incompatibleVersion
             } catch LocalNetworkError.permissionDenied {
                 failure = .localNetworkDenied
+            } catch LocalNetworkError.notFound {
+                let isWiFiOn = NetworkStatus.isWiFiOn
+                LinkLog.note("pairing: nothing found, Wi-Fi radio on: \(isWiFiOn)")
+                failure = isWiFiOn ? .babyNotFound : .wifiOff
             } catch {
-                failure = .babyNotFound
+                failure = .connectionFailed
             }
             isPairing = false
         }

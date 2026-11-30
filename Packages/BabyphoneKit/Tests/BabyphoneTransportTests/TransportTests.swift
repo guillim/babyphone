@@ -251,8 +251,8 @@ import TestSupport
     @Test func pairingFindsTheBabyUnitNearby() async throws {
         let host = PairingHost()
         let paired = AsyncStream.makeStream(of: PairingKey.self)
-        let listener = PairingListener(host: host, onPaired: { paired.continuation.yield($0) }, onUnavailable: {})
-        try listener.start()
+        let listener = PairingListener(host: host, onPaired: { paired.continuation.yield($0) }, onReachChange: { _ in })
+        listener.start()
         defer { listener.stop() }
 
         let code = await host.invitation.code

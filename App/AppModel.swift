@@ -18,6 +18,8 @@ final class AppModel: ObservableObject {
     static let maxParents = 2
 
     @Published private(set) var stage = Stage.loading
+    /// Parent unit: pairing just succeeded, and the screen saying so is still up.
+    @Published private(set) var didJustPair = false
 
     /// Each role has its own media, built on first use: the parent unit plays and records through its own audio.
     private(set) lazy var babyMedia = MediaEngine()
@@ -63,7 +65,13 @@ final class AppModel: ObservableObject {
             // Pairing is the last thing done by hand on the baby unit: monitoring starts by itself.
             try? await settings?.set("1", for: .isMonitoring)
         }
+        // The baby unit goes straight to monitoring: nobody is looking at it any more.
+        didJustPair = role == .parent
         stage = .monitoring(role, keys)
+    }
+
+    func acknowledgePairing() {
+        didJustPair = false
     }
 
     /// Baby unit: opens the pairing screen to link one more parent unit.
