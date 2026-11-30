@@ -81,14 +81,14 @@ final class SmokeTests: AppTestCase {
         attachScreenshot(named: "7-parent-failure")
 
         journal.tap()
-        XCTAssertTrue(app.descendants(matching: .any)["journal.list"].waitForExistence(timeout: timeout))
+        XCTAssertTrue(app.descendants(matching: .any)["journal"].waitForExistence(timeout: timeout))
         attachScreenshot(named: "8-journal")
 
         // The bar under every screen leads to the settings.
         let settings = app.buttons["parent.settings"]
         XCTAssertTrue(settings.isHittable)
         settings.tap()
-        // The parent's own choices about alerts come first: about what, and from how much noise.
+        // The parent's own choices about alerts come first, with the noise sensitivity that feeds them.
         XCTAssertTrue(app.descendants(matching: .any)["settings.alerts.trigger"].waitForExistence(timeout: timeout))
         XCTAssertTrue(app.descendants(matching: .any)["journal.sensitivity"].exists)
         attachScreenshot(named: "9-settings")

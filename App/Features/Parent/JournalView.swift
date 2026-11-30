@@ -28,7 +28,7 @@ struct JournalView: View {
             }
         }
         .themedList()
-        .accessibilityIdentifier("journal.list")
+        .accessibilityIdentifier("journal")
         .navigationTitle("journal.title")
         .navigationBarTitleDisplayMode(.inline)
         .onAppear(perform: model.dismissNoiseAlert)

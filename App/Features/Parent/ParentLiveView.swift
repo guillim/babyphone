@@ -232,7 +232,9 @@ struct ParentLiveView: View {
                 }
             }
             .accessibilityIdentifier("parent.whiteNoise")
-            // The rail runs along the screen's trailing edge: the choices open on its other side.
+            // The edge names where the arrow sits on the popover, not on the button: on its
+            // trailing edge, the popover opens on the picture's side of the rail. On the leading
+            // edge it opened towards the screen's edge, squeezed to a sliver over the rail.
             .popover(isPresented: $isChoosingWhiteNoise, arrowEdge: .trailing) {
                 VStack(alignment: .leading, spacing: 4) {
                     Text("parent.whiteNoise.title")
@@ -240,6 +242,7 @@ struct ParentLiveView: View {
                         .foregroundStyle(Theme.secondaryText)
                         .padding(.horizontal, 12)
                         .padding(.top, 8)
+                        .accessibilityIdentifier("parent.whiteNoise.title")
                     ForEach([15, 30, 60], id: \.self, content: whiteNoiseChoice)
                 }
                 .padding(.bottom, 8)
@@ -273,6 +276,8 @@ struct ParentLiveView: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(.horizontal, 12)
                 .frame(minHeight: Theme.minimumTouchTarget)
+                // The whole row answers a touch, not only its words.
+                .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
     }

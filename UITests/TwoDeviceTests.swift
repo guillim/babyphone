@@ -71,7 +71,12 @@ final class TwoDeviceTests: AppTestCase {
         // White noise asks for how long before it starts.
         whiteNoise.tap()
         let quarterHour = app.buttons["15 min"]
-        XCTAssertTrue(waitUntil(step) { quarterHour.isHittable }, "The white noise durations are not within reach")
+        XCTAssertTrue(quarterHour.waitForExistence(timeout: step))
+        // The choices open beside the rail, over the picture, and their title reads in full.
+        let choices = app.staticTexts["parent.whiteNoise.title"]
+        XCTAssertTrue(choices.waitForExistence(timeout: step))
+        XCTAssertLessThanOrEqual(choices.frame.maxX, whiteNoise.frame.minX, "The white noise choices cover the rail")
+        XCTAssertGreaterThanOrEqual(choices.frame.width, 120, "The white noise choices are squeezed")
         attachScreenshot(named: "parent-white-noise")
         quarterHour.tap()
         XCTAssertTrue(

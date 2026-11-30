@@ -9,8 +9,11 @@
 set -u
 cd "$(dirname "$0")/.."
 
-derived=${TMPDIR:-/tmp}/nuzzlecam-simulators
+# In the repository, where Git ignores it: the system empties its temporary folders
+# after a few days, and a build folder that has lost files no longer builds.
+derived=$PWD/DerivedData/simulators
 app=$derived/Build/Products/Debug-iphonesimulator/Babyphone.app
+mkdir -p "$derived"
 
 # The identifier of the simulator called `$1`, or of the `$2`-th iPhone when no name is given.
 simulator() {
@@ -31,12 +34,12 @@ echo "Building…"
 xcodebuild build-for-testing \
   -project Babyphone.xcodeproj -scheme BabyphoneUITests \
   -destination 'generic/platform=iOS Simulator' -derivedDataPath "$derived" \
-  -skipPackagePluginValidation ARCHS=arm64 ONLY_ACTIVE_ARCH=NO > "$derived.build.log" 2>&1 \
-  || { grep -E "error:" "$derived.build.log"; echo "The build failed. See $derived.build.log"; exit 1; }
+  -skipPackagePluginValidation ARCHS=arm64 ONLY_ACTIVE_ARCH=NO > "$derived/build.log" 2>&1 \
+  || { grep -E "error:" "$derived/build.log"; echo "The build failed. See $derived/build.log"; exit 1; }
 
 # Runs the tests of one class on one simulator, and prints what failed.
 run() {
-  local name=$1 device=$2 log=$derived.$1.log
+  local name=$1 device=$2 log=$derived/$1.log
   xcodebuild test-without-building \
     -project Babyphone.xcodeproj -scheme BabyphoneUITests \
     -destination "id=$device" -derivedDataPath "$derived" \
@@ -63,5 +66,5 @@ else
   status=1
 fi
 
-if [ $status -eq 0 ]; then echo "All passed."; else echo "Something failed. The logs are next to $derived."; fi
+if [ $status -eq 0 ]; then echo "All passed."; else echo "Something failed. The logs are in $derived."; fi
 exit $status
