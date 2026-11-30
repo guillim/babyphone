@@ -81,7 +81,7 @@ final class TwoDeviceTests: AppTestCase {
         quarterHour.tap()
         XCTAssertTrue(
             waitUntil(step) { nightLight.isSelected && lullaby.isSelected && whiteNoise.isSelected },
-            "A command had no effect"
+            "A command had no effect: night light \(nightLight.isSelected), lullaby \(lullaby.isSelected), white noise \(whiteNoise.isSelected)"
         )
         attachScreenshot(named: "parent-commands")
         for control in [nightLight, lullaby, whiteNoise] {
