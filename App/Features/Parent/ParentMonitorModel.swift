@@ -9,6 +9,9 @@ import UIKit
 final class ParentMonitorModel: ObservableObject {
     @Published private(set) var isMonitoring = false
     @Published private(set) var connection = ParentConnector.State.idle
+    /// Why the last attempt failed. Kept while the next ones run, so the screen that
+    /// explains the failure does not vanish at each new search; cleared once a link is made.
+    @Published private(set) var lastFailure: ParentConnector.UnreachableReason?
     /// Latest report from the baby unit. Kept after a disconnection so the screen does not go blank.
     @Published private(set) var status: MonitorStatus?
     @Published private(set) var videoTrack: RTCVideoTrack?
@@ -78,6 +81,14 @@ final class ParentMonitorModel: ObservableObject {
         settings = SettingsStore(database: database)
         healthLog = HealthLog(database: database)
         self.media = ParentMedia(engine: media)
+    }
+
+    /// True while an attempt to reach the baby unit is running, as opposed to the pause between two.
+    var isSearching: Bool {
+        switch connection {
+        case .searching, .connecting: true
+        default: false
+        }
     }
 
     var isConnected: Bool {
@@ -158,6 +169,7 @@ final class ParentMonitorModel: ObservableObject {
         audio.stop()
         AlertNotifier.clear()
         connection = .idle
+        lastFailure = nil
         videoTrack = nil
         status = nil
         noiseAlert = nil
@@ -279,6 +291,7 @@ final class ParentMonitorModel: ObservableObject {
         connection = state
 
         if case .connected = state {
+            lastFailure = nil
             didBabyStop = false
             videoTrack = media.session?.remoteVideoTrack
             pendingAlarm?.cancel()
@@ -297,7 +310,8 @@ final class ParentMonitorModel: ObservableObject {
             if isTalking { setTalking(false) }
             scheduleAlarm(lostAt: Date())
         }
-        if case .unreachable = state {
+        if case .unreachable(let reason) = state {
+            lastFailure = reason
             // No direct link could be made: alerts may still arrive through iCloud.
             await alertWatch?.start()
         }

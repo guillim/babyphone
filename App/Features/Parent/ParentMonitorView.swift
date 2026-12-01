@@ -39,8 +39,9 @@ struct ParentMonitorView: View {
 
     /// The failure screen replaces the live view only when no connection could be
     /// made at all. After a drop, the live view stays and shows the link as lost.
+    /// It stays up while the app tries again, until a link is made.
     private var failureToShow: ParentConnector.UnreachableReason? {
-        guard case .unreachable(let reason) = model.connection, model.status == nil, !model.didBabyStop else { return nil }
+        guard let reason = model.lastFailure, model.status == nil, !model.didBabyStop else { return nil }
         return reason
     }
 
@@ -54,7 +55,7 @@ struct ParentMonitorView: View {
         if !model.isMonitoring {
             paused
         } else if let reason = failureToShow {
-            ConnectionFailedView(reason: reason, relay: model.relay, relayDigest: model.relayDigest, retry: model.retry) {
+            ConnectionFailedView(reason: reason, isRetrying: model.isSearching, relay: model.relay, relayDigest: model.relayDigest, retry: model.retry) {
                 tab = .journal
             }
         } else if model.didBabyStop, !model.isConnected {

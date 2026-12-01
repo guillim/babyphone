@@ -80,6 +80,10 @@ final class SmokeTests: AppTestCase {
         XCTAssertTrue(app.buttons["failure.retry"].isHittable)
         attachScreenshot(named: "7-parent-failure")
 
+        // The app tries again on its own: the explanation stays up meanwhile.
+        XCTAssertTrue(app.staticTexts["failure.retrying"].waitForExistence(timeout: 45))
+        XCTAssertTrue(app.buttons["failure.retry"].isHittable)
+
         journal.tap()
         XCTAssertTrue(app.descendants(matching: .any)["journal"].waitForExistence(timeout: timeout))
         attachScreenshot(named: "8-journal")

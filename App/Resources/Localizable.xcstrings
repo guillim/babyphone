@@ -1191,6 +1191,23 @@
         }
       }
     },
+    "failure.retrying" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trying again…"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nouvelle tentative en cours…"
+          }
+        }
+      }
+    },
     "failure.tip.babyNetwork" : {
       "extractionState" : "manual",
       "localizations" : {

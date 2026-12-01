@@ -8,6 +8,8 @@ import SwiftUI
 /// personal hotspot, or mobile data on both sides.
 struct ConnectionFailedView: View {
     let reason: ParentConnector.UnreachableReason
+    /// True while a new attempt runs: the screen stays, and says so.
+    let isRetrying: Bool
     /// The fallback through iCloud, which may still bring alerts.
     let relay: AlertWatch.State
     let relayDigest: AlertDigest?
@@ -29,6 +31,18 @@ struct ConnectionFailedView: View {
                     .font(.subheadline)
                     .foregroundStyle(Theme.secondaryText)
                     .multilineTextAlignment(.center)
+
+                // Always laid out, so the buttons do not move when an attempt starts or ends.
+                HStack(spacing: 8) {
+                    ProgressView()
+                        .tint(Theme.accent)
+                    Text("failure.retrying")
+                        .font(.subheadline)
+                        .foregroundStyle(Theme.secondaryText)
+                        .accessibilityIdentifier("failure.retrying")
+                }
+                .opacity(isRetrying ? 1 : 0)
+                .accessibilityHidden(!isRetrying)
 
                 Card {
                     VStack(alignment: .leading, spacing: 12) {
