@@ -57,4 +57,28 @@ public struct MonitorStatus: Codable, Sendable, Equatable {
         self.isCryDetectionActive = isCryDetectionActive
         self.isCrying = isCrying
     }
+
+    /// A field that is missing, or that holds a value this build does not know, takes its
+    /// default. The two units are updated separately: a status from a newer or an older
+    /// build must still be read, or the parent unit loses every control.
+    public init(from decoder: any Decoder) throws {
+        let fields = try decoder.container(keyedBy: CodingKeys.self)
+        func value<Value: Decodable>(_ key: CodingKeys, or fallback: Value) -> Value {
+            (try? fields.decodeIfPresent(Value.self, forKey: key)) ?? fallback
+        }
+        let defaults = MonitorStatus()
+        soundLevel = value(.soundLevel, or: defaults.soundLevel)
+        isNoiseActive = value(.isNoiseActive, or: defaults.isNoiseActive)
+        batteryLevel = value(.batteryLevel, or: defaults.batteryLevel)
+        isCharging = value(.isCharging, or: defaults.isCharging)
+        thermal = value(.thermal, or: defaults.thermal)
+        roomName = value(.roomName, or: defaults.roomName)
+        sensitivity = value(.sensitivity, or: defaults.sensitivity)
+        isVideoEnabled = value(.isVideoEnabled, or: defaults.isVideoEnabled)
+        isNightLightOn = value(.isNightLightOn, or: defaults.isNightLightOn)
+        isLullabyPlaying = value(.isLullabyPlaying, or: defaults.isLullabyPlaying)
+        whiteNoiseEndsAt = value(.whiteNoiseEndsAt, or: defaults.whiteNoiseEndsAt)
+        isCryDetectionActive = value(.isCryDetectionActive, or: defaults.isCryDetectionActive)
+        isCrying = value(.isCrying, or: defaults.isCrying)
+    }
 }

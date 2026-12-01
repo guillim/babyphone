@@ -108,6 +108,9 @@ final class BabyMonitorModel: ObservableObject {
     private var whiteNoiseEndsAt: Date?
     private var whiteNoiseTimer: Task<Void, Never>?
     private var isInBackground = false
+    private var isStarting = false
+    /// Counts the camera starts, so that the late answer to an earlier start is not taken for the current one's.
+    private var cameraStarts = 0
     private var tasks: [Task<Void, Never>] = []
     private var lifecycleObservers: [any NSObjectProtocol] = []
     private var dimming: Task<Void, Never>?
@@ -160,14 +163,28 @@ final class BabyMonitorModel: ObservableObject {
         await start()
     }
 
+    /// Asks for the microphone, then for the camera. iOS shows each alert once:
+    /// afterwards the answer comes at once, so asking again costs nothing.
+    @discardableResult
+    static func requestCaptureAccess() async -> (microphone: Bool, camera: Bool) {
+        // Without the microphone there is nothing to monitor, and no use for the camera.
+        guard await AVCaptureDevice.requestAccess(for: .audio) else { return (false, false) }
+        return (true, await AVCaptureDevice.requestAccess(for: .video))
+    }
+
     func start() async {
-        guard !isMonitoring else { return }
+        // The start waits several times, on the permissions first. A second call made
+        // meanwhile, by the Start button for instance, must not build everything twice.
+        guard !isMonitoring, !isStarting else { return }
+        isStarting = true
+        defer { isStarting = false }
         startFailure = nil
-        guard await AVCaptureDevice.requestAccess(for: .audio) else {
+        let access = await Self.requestCaptureAccess()
+        guard access.microphone else {
             startFailure = .microphoneDenied
             return
         }
-        isCameraAllowed = await AVCaptureDevice.requestAccess(for: .video)
+        isCameraAllowed = access.camera
         do {
             try AudioSessionController.activate()
             try roomAudio.start()
@@ -446,16 +463,34 @@ final class BabyMonitorModel: ObservableObject {
         let isWanted = canFilm && (nightLight == .torch || parents.contains { $0.route != nil && $0.wantsVideo })
         guard isWanted != isCameraRunning else { return }
         if isWanted {
-            isCameraRunning = media.startCamera(position: usesFrontCamera ? .front : .back) { [weak self] in
-                // The camera starts asynchronously, and the torch only takes once it runs.
+            cameraStarts += 1
+            let start = cameraStarts
+            isCameraRunning = media.startCamera(position: usesFrontCamera ? .front : .back) { [weak self] didStart in
                 Task { @MainActor in
-                    guard let self, self.nightLight == .torch, self.isCameraRunning else { return }
-                    self.roomLight.setTorch(true)
+                    guard let self, self.isCameraRunning, self.cameraStarts == start else { return }
+                    self.cameraDidAnswer(didStart: didStart)
                 }
             }
         } else {
             media.stopCamera()
             isCameraRunning = false
+        }
+    }
+
+    /// The camera starts asynchronously: this is its answer, a moment after `updateCamera` started it.
+    private func cameraDidAnswer(didStart: Bool) {
+        if didStart {
+            // The torch only takes once the camera runs.
+            if nightLight == .torch { roomLight.setTorch(true) }
+            return
+        }
+        // The parent units are told the picture is off, rather than left waiting for one.
+        // The next change, a parent unit connecting for instance, tries the camera again.
+        isCameraRunning = false
+        if nightLight == .torch {
+            // No camera, no torch: the screen takes over as the lamp.
+            useScreenAsLamp()
+            updateScreen()
         }
     }
 

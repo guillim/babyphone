@@ -28,8 +28,11 @@ FRAMES = [
 ]
 
 CLOSE_UPS = {"3-alerts": {"phone": 0.9, "pad": 0.96}, "2-private": {"pad": 1.3}, "5-pairing": {"pad": 1.3}}
-# On the iPad and the iPhone Duo the captions name no particular device.
-PAD_HEADS = {"1-live": "Two devices.<br><em>One baby monitor.</em>", "6-spare": "A spare iPad<br><em>is the camera</em>"}
+# Headlines that differ from the iPhone's. The iPhone Duo's name no particular device.
+HEADS = {
+    "ipad": {"1-live": "Two devices.<br><em>One baby monitor.</em>", "6-spare": "A spare iPad<br><em>is the camera</em>"},
+    "duo": {"1-live": "Two devices.<br><em>One baby monitor.</em>", "6-spare": "A spare device<br><em>is the camera</em>"},
+}
 
 # name: (width, height, capture set, headline size in vw, sub size in vw, device height in vh, corner radius as % of device width)
 FORMATS = {
@@ -129,8 +132,7 @@ def screenshots(fmt):
         dev_w = dev_h * sw / sh
         radius = f"{dev_w * rad / 100:.0f}px"
         place = f"left:{(w - dev_w) / 2:.0f}px;bottom:{h * 0.028:.0f}px;width:{dev_w:.0f}px;height:{dev_h:.0f}px"
-        if k == "pad":
-            head = PAD_HEADS.get(name, head)
+        head = HEADS.get(fmt, {}).get(name, head)
         if k in CLOSE_UPS.get(name, {}):
             dev_w = w * CLOSE_UPS[name][k]
             dev_h = dev_w * sh / sw
@@ -196,7 +198,11 @@ def search(debug=False):
 
 
 if __name__ == "__main__":
-    what = sys.argv[1:] or ["iphone", "ipad", "duo", "header", "search"]
+    known = [*FORMATS, "header", "search"]
+    what = sys.argv[1:] or known
+    unknown = [item for item in what if item not in known]
+    if unknown:
+        sys.exit(f"Unknown image: {', '.join(unknown)}. Choose among: {', '.join(known)}.")
     prepare()
     for item in what:
         if item in FORMATS:

@@ -31,6 +31,11 @@ concurrency:
 jobs:
   screens:
     name: Screens (${{ matrix.device }})
+    # Not the Xcode that builds the app for TestFlight, which would be the right one: how
+    # a screen behaves depends on the SDK it is built with. The xcode-27 machines were
+    # tried on 30 November 2026 and do not hold two simulators yet: three two-device
+    # sessions out of four failed there on timing, where the same commit passes here
+    # at the first try. Scripts/test-simulators.sh covers Xcode 27 on a Mac meanwhile.
     runs-on: macos-26
     # A simulator alone can take ten minutes to start here, and a walk that is made twice a quarter of an hour.
     timeout-minutes: 40
@@ -154,6 +159,15 @@ jobs:
             ls "$folder"
             # A test that was skipped also ends well. Only the baby unit's last word says the session ran.
             [ -f "$folder/baby-stopped" ] || status=1
+            if [ $status -ne 0 ]; then
+              # The baby unit has no test runner to speak for it: what it noted about its
+              # link, and where each of its threads stands if it is stuck.
+              xcrun simctl spawn "$BABY" log show --last 20m --style compact \
+                --predicate 'subsystem == "nuzzlecam"' > "Baby-$1.log" 2>&1 || true
+              for pid in $(pgrep -f 'Babyphone.app/Babyphone'); do
+                sample "$pid" 2 > "Baby-$1-threads-$pid.txt" 2>&1 || true
+              done
+            fi
             return $status
           }
           # A build machine sometimes fails to start a simulator's test runner.
@@ -174,3 +188,4 @@ jobs:
           path: |
             Screenshots
             Parent-*.log
+            Baby-*
