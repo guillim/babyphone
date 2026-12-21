@@ -1,0 +1,57 @@
+name: Simulators
+
+# Runs the app itself, in simulators. A build machine needs several minutes to
+# start one simulator from cold and much longer for two, so these checks take
+# between ten and forty minutes. They are kept out of the CI workflow,
+# which answers in five: they run every night, on demand from the Actions tab,
+# and when the app or the tests they run are changed. A change to a screen can
+# break these tests as surely as a change to the tests: both must run them, so
+# that the commit that breaks them is the one that turns red.
+# Scripts/test-simulators.sh runs the same tests on a Mac in a few minutes.
+#
+# The tests are in simulators.yml, which runs on Macs. GitHub often has no Mac
+# to give: a job then waits a quarter of an hour and is cancelled without having
+# run a step. From 1 to 21 December 2026 that turned the nightly run red eleven
+# times, and not one test had failed. This workflow, on Linux, starts the Mac one,
+# runs again the jobs that got no Mac, and turns red only when a test ran and
+# failed. GitHub notifies the person who started a run: this one is started by
+# the schedule or by a push, the Mac runs by this workflow's token.
+on:
+  schedule:
+    - cron: "17 3 * * *"
+  push:
+    paths:
+      - "App/**"
+      - "Packages/**"
+      - "Config/**"
+      - "Babyphone.xcodeproj/**"
+      - "UITests/**"
+      - "Scripts/start-simulator.sh"
+      - "Scripts/start-baby-unit.sh"
+      - "Scripts/simulators-on-macs.sh"
+      - ".github/workflows/simulators.yml"
+      - ".github/workflows/simulators-with-retries.yml"
+  workflow_dispatch:
+
+# One run at a time for a commit: a push and the night can ask for the same one.
+concurrency:
+  group: simulators-${{ github.sha }}
+
+permissions:
+  # To start the Mac run, and to run its jobs again.
+  actions: write
+  contents: read
+
+jobs:
+  simulators:
+    name: Screens and two devices, on Macs
+    runs-on: ubuntu-latest
+    # Four attempts, each with up to a quarter of an hour of waiting for a Mac, and the two-device session's hour.
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@v5
+      - name: Run the Mac jobs, and again those that got no Mac
+        run: Scripts/simulators-on-macs.sh "$GITHUB_SHA" "$GITHUB_REF_NAME"
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}

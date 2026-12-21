@@ -143,7 +143,9 @@ Two workflows run on GitHub:
 | `CI` | Every push | Core tests on Linux, strings, then on the oldest and newest Xcode: all package tests, the transport tests five more times, and the app build | About 5 minutes |
 | `Simulators` | Every night, on demand, and when the app or the UI tests change | The walk through the screens on an iPhone SE, an iPhone 17 and an iPad, and the two-device session | 8 to 15 minutes for the screens, 15 to 30 for the two-device session. Nearly all of it is spent starting simulators, and build machines vary a lot. |
 
-`CI` is the gate. `Simulators` follows it on every commit that changes the app, so the commit that breaks a screen is the one that turns red. To run it on any other commit, open the Actions tab, choose the workflow and press « Run workflow ».
+`CI` is the gate. `Simulators` follows it on every commit that changes the app, so the commit that breaks a screen is the one that turns red. To run it on any other commit, open the Actions tab, choose `Simulators` and press « Run workflow ».
+
+The tests themselves run on Macs, in `Simulators on Macs`, which `Simulators` starts and waits for from Linux. GitHub often has no Mac to give: a job then waits a quarter of an hour and is cancelled before it runs a step. `Simulators` runs such a job again, up to four times in all, and turns red only when a test ran and failed. A job that never got a Mac leaves a warning that its tests did not run.
 
 ## License
 

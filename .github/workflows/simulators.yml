@@ -1,30 +1,18 @@
-name: Simulators
+name: Simulators on Macs
 
-# Runs the app itself, in simulators. A build machine needs several minutes to
-# start one simulator from cold and much longer for two, so these checks take
-# between ten and forty minutes. They are kept out of the CI workflow,
-# which answers in five: they run every night, on demand from the Actions tab,
-# and when the app or the tests they run are changed. A change to a screen can
-# break these tests as surely as a change to the tests: both must run them, so
-# that the commit that breaks them is the one that turns red.
-# Scripts/test-simulators.sh runs the same tests on a Mac in a few minutes.
+# Runs the app itself, in simulators, on Macs. The Simulators workflow
+# (simulators-with-retries.yml) starts this one, says when and why, and runs
+# again the jobs that GitHub gave no Mac: start it from there, not from here.
+run-name: Simulators on Macs ${{ inputs.request }}
 on:
-  schedule:
-    - cron: "17 3 * * *"
-  push:
-    paths:
-      - "App/**"
-      - "Packages/**"
-      - "Config/**"
-      - "Babyphone.xcodeproj/**"
-      - "UITests/**"
-      - "Scripts/start-simulator.sh"
-      - "Scripts/start-baby-unit.sh"
-      - ".github/workflows/simulators.yml"
   workflow_dispatch:
-
-concurrency:
-  group: simulators-${{ github.sha }}
+    inputs:
+      sha:
+        description: The commit to test. Empty, the last one on the branch.
+        required: false
+      request:
+        description: Set by the Simulators workflow, to find this run among the others.
+        required: false
 
 # Each job builds first and boots afterwards: a simulator that is starting up
 # slows a build several times over. The tests start once the boot is over.
@@ -54,6 +42,8 @@ jobs:
           - device: iPad
     steps:
       - uses: actions/checkout@v5
+        with:
+          ref: ${{ inputs.sha }}
       - name: Build
         run: |
           set -o pipefail
@@ -116,6 +106,8 @@ jobs:
       APP: Derived/Build/Products/Debug-iphonesimulator/Babyphone.app
     steps:
       - uses: actions/checkout@v5
+        with:
+          ref: ${{ inputs.sha }}
       - name: Build
         run: |
           set -o pipefail
